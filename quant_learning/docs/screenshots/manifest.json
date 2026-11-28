@@ -1,0 +1,61 @@
+{
+  "base": "http://127.0.0.1:8772",
+  "language": "en",
+  "screenshots": [
+    {
+      "file": "01_dashboard_overview.png",
+      "caption": "Dashboard overview: candlestick chart and signals",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "02_strategy_ranking.png",
+      "caption": "Strategy ranking across symbols and metrics",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "03_equity_curves.png",
+      "caption": "Equity curve comparison",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "04_portfolio_weights.png",
+      "caption": "Portfolio weighting schemes",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "05_account_and_positions.png",
+      "caption": "Account balance, positions and valuation",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "06_risk_controls.png",
+      "caption": "Risk-control A/B comparison",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "07_signal_monitor.png",
+      "caption": "Signal monitor / watchlist",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "08_database_page.png",
+      "caption": "Database page: schema, table stats and SQL console",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "09_query_execution.png",
+      "caption": "Query execution: JOIN + GROUP BY with English column aliases",
+      "url": "http://127.0.0.1:8772/"
+    },
+    {
+      "file": "10_mobile_overview.png",
+      "caption": "Mobile /m PWA: bottom-tab card layout (English)",
+      "url": "http://127.0.0.1:8772/m"
+    },
+    {
+      "file": "11_mobile_account.png",
+      "caption": "Mobile account view: net liquidation hero card and positions",
+      "url": "http://127.0.0.1:8772/m"
+    }
+  ]
+}
