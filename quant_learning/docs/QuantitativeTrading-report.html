@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuantLab — Database Application Development Course Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1a1d24; margin: 0;
+  }
+  h1 { font-size: 22pt; margin: 0 0 6pt; color: #0f2d5c; letter-spacing: .2px; }
+  h2 {
+    font-size: 14pt; margin: 20pt 0 8pt; padding-bottom: 4pt;
+    border-bottom: 2px solid #1f4e9c; color: #0f2d5c;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; margin: 13pt 0 5pt; color: #234; page-break-after: avoid; }
+  p { margin: 5pt 0; }
+  ul, ol { margin: 5pt 0 8pt 0; padding-left: 20pt; }
+  li { margin: 2.5pt 0; }
+  strong { color: #0f2d5c; }
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  code { font-size: 9pt; background: #f1f3f7; padding: 1px 4px; border-radius: 3px; }
+  pre {
+    font-size: 8.3pt; line-height: 1.42; background: #f6f7fa;
+    border: 1px solid #dfe3ec; border-left: 3px solid #1f4e9c;
+    padding: 8pt 10pt; border-radius: 4px; white-space: pre-wrap;
+    page-break-inside: avoid; margin: 7pt 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.3pt; }
+  th { background: #1f4e9c; color: #fff; text-align: left; padding: 5pt 7pt; font-weight: 600; }
+  td { border-bottom: 1px solid #dfe3ec; padding: 4.5pt 7pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f9fc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  figure { margin: 10pt 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #d5dae5; border-radius: 4px; }
+  figcaption { font-size: 8.6pt; color: #555; margin-top: 4pt; font-style: italic; }
+  .cover { text-align: center; padding: 46pt 0 20pt; page-break-after: always; }
+  .cover .track { display: inline-block; background: #e8eefb; color: #1f4e9c;
+    font-size: 9pt; padding: 4pt 12pt; border-radius: 20pt; letter-spacing: .5px; }
+  .cover .sub { font-size: 12pt; color: #444; margin-top: 12pt; }
+  .cover .meta { margin-top: 34pt; font-size: 10pt; color: #333; line-height: 1.9; }
+  .cover .links { margin-top: 26pt; font-size: 9pt; color: #555; }
+  .note { background: #eef4ff; border-left: 3px solid #1f4e9c;
+    padding: 7pt 10pt; margin: 8pt 0; font-size: 9.4pt; }
+  .small { font-size: 8.8pt; color: #555; }
+  .pb { page-break-before: always; }
+  .two-col { display: flex; gap: 12pt; }
+  .two-col > div { flex: 1; }
+  .kbd { border: 1px solid #c9d0de; border-bottom-width: 2px; border-radius: 3px;
+    padding: 0 4px; font-size: 8.6pt; background: #fff; }
+  .toc { font-size: 10pt; }
+  .toc li { margin: 3pt 0; }
+  a { color: #1f4e9c; text-decoration: none; }
+  .pill { display: inline-block; background: #eef2f9; border: 1px solid #d8e0ef;
+    border-radius: 10pt; padding: 1pt 7pt; font-size: 8.4pt; margin-right: 3pt; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div class="track">Track 1 · Database Application Development</div>
+  <h1 style="margin-top:22pt">QuantLab</h1>
+  <div class="sub">A Full-Stack Quantitative Trading Research Platform<br>with a Relational Backtesting Database</div>
+  <div class="meta">
+    <strong>Database Systems — Course Project Final Report</strong><br>
+    Group of six · Undergraduate programme: <strong>Data Science</strong><br>
+    Submitted: 30 November 2026
+  </div>
+  <div class="links">
+    Source repository: <code>git@github.com:vampireli1900-dev/quant-learning.git</code> (<code>main</code>)<br>
+    Video demonstration: <strong>[VIDEO_URL]</strong><br>
+    Report file: <code>QuantitativeTrading-report.pdf</code>
+  </div>
+</div>
+
+<!-- ===================== 1. GROUP INFORMATION ===================== -->
+<h2>1. Group Information</h2>
+<p>All six members are undergraduate students in <strong>Data Science</strong>.
+Names are written in the form <em>given name + capitalised surname</em>, as
+they appear on the course roster.</p>
+
+<table>
+  <thead><tr><th style="width:34%">Name</th><th style="width:26%">Undergraduate major</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td>Chenwei YU</td><td>Data Science</td><td>A — Database &amp; Data Modelling</td></tr>
+    <tr><td>Zheye MIN</td><td>Data Science</td><td>B — Backend &amp; Query Layer</td></tr>
+    <tr><td>Chenyang HE</td><td>Data Science</td><td>C — Data Pipeline</td></tr>
+    <tr><td>Wenxin XU</td><td>Data Science</td><td>D — Frontend &amp; Visualisation</td></tr>
+    <tr><td>Rongshi LI</td><td>Data Science</td><td>E — Backtesting &amp; Strategy</td></tr>
+    <tr><td>Xuan LI</td><td>Data Science</td><td>F — Delivery &amp; Quality</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Contribution Statement</h2>
+<p>Work was divided by technical module so that every member owns one
+independently verifiable deliverable, mapped one-to-one onto a section of this
+report. All authors reviewed and approved the final manuscript.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Member</th><th style="width:34%">Contribution</th><th>Verifiable output / report section</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Chenwei YU</strong></td>
+      <td>Led database design and data modelling: designed the 14-table relational schema across five logical layers, specified primary/foreign keys and UNIQUE constraints, produced the ER diagram and wrote the normalization and indexing analysis.</td>
+      <td><code>docs/schema.sql</code>, ER diagram, §5 Database Design</td></tr>
+    <tr><td><strong>Zheye MIN</strong></td>
+      <td>Implemented the backend and query layer: the SQLAlchemy repository with idempotent dialect-neutral upserts, the read-only SQL guard, the FastAPI REST API, and the catalogue of sample queries including window functions.</td>
+      <td><code>quant_platform/db/repository.py</code>, <code>web/server.py</code>, §4 Technical Design, §5.4</td></tr>
+    <tr><td><strong>Chenyang HE</strong></td>
+      <td>Built the data pipeline and evaluation tooling: ingestion with audit logging, the synthetic data generator, the index A/B benchmark and the scalability experiment up to five million rows.</td>
+      <td><code>scripts/benchmark_queries.py</code>, §6 Evaluation and Results</td></tr>
+    <tr><td><strong>Wenxin XU</strong></td>
+      <td>Developed the desktop and mobile front ends, the bilingual i18n layer, chart rendering and the reproducible screenshot pipeline used for the figures in this report.</td>
+      <td><code>web/static/</code>, <code>scripts/capture_screenshots.py</code>, §4.3, Figures 2–5</td></tr>
+    <tr><td><strong>Rongshi LI</strong></td>
+      <td>Validated the backtesting and strategy pipeline: 21 registered strategies, walk-forward validation, overfitting and significance diagnostics, and the experiment-to-database persistence contract.</td>
+      <td><code>quant_platform/backtest/</code>, <code>strategies/</code>, §3.2, §6.4</td></tr>
+    <tr><td><strong>Xuan LI</strong></td>
+      <td>Coordinated delivery and quality: dependency manifest, English README, report assembly and PDF production, video storyboard, deployment security review and the final link checklist.</td>
+      <td><code>requirements.txt</code>, README §11, this report, §9 Links</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Integrity note.</strong> The six-way mapping above was
+defined for this project. No contribution text, title or result was reused from
+any other course project; the roster document was consulted only for the
+spelling of names and for the formatting style of a contribution statement.</div>
+
+<!-- ===================== 3. PROJECT OVERVIEW ===================== -->
+<h2 class="pb">3. Project Overview</h2>
+
+<h3>3.1 Problem statement</h3>
+<p>Quantitative strategy research produces a large volume of heterogeneous
+artefacts — historical price bars, engineered features, backtest runs,
+performance metrics, equity curves, individual trades, model-selection
+decisions and paper-trading orders. In a file-based workflow these artefacts
+are scattered across CSV files and console logs. Answering a simple analytical
+question (<em>"which strategy was most robust on US technology stocks, and
+what was its out-of-sample Sharpe ratio?"</em>) requires re-running the entire
+experiment, because the intermediate results were never persisted in a
+queryable form. The data is neither reproducible, nor incrementally updatable,
+nor safely shareable.</p>
+
+<p>Our project addresses this by placing a <strong>relational database at the
+centre of a full-stack application</strong>: every API pull, every experiment,
+every order is persisted as a queryable asset, and all user-facing views are
+generated by SQL rather than by re-computation.</p>
+
+<h3>3.2 Application goals</h3>
+<ol>
+  <li><strong>Persistence and reproducibility.</strong> Store the full lineage from raw OHLCV bars to backtest results and live orders, so an experiment can be reproduced from a single database file.</li>
+  <li><strong>Efficient data modelling.</strong> A normalized 14-table schema with declared foreign keys, UNIQUE constraints and a deliberate indexing strategy supporting JOIN, GROUP BY and window-function analytics.</li>
+  <li><strong>Meaningful queries.</strong> A read-only SQL console plus nine built-in sample queries and four verified window-function queries expose the database directly to the user.</li>
+  <li><strong>Engineering practice.</strong> Idempotent ingestion, WAL concurrency, best-effort (non-blocking) writes, a read-only SQL guard, audit logging and a security layer for public access.</li>
+  <li><strong>Usability.</strong> A TradingView-style dark dashboard and an independent mobile PWA, both with full Chinese/English internationalisation.</li>
+</ol>
+
+<h3>3.3 Target users</h3>
+<table>
+  <thead><tr><th>User</th><th>Need served by QuantLab</th></tr></thead>
+  <tbody>
+    <tr><td>Quantitative research students / retail researchers</td><td>Compare 21 strategies across symbols and timeframes without re-running experiments; inspect overfitting diagnostics.</td></tr>
+    <tr><td>Database course graders / reviewers</td><td>Inspect the schema, run JOIN / GROUP BY / window queries live in the SQL console, and verify indexing claims from EXPLAIN plans.</td></tr>
+    <tr><td>Paper-trading operators</td><td>Monitor account balance, positions, valuation and equity curve from persisted snapshots, on desktop or phone.</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================== 4. TECHNICAL DESIGN ===================== -->
+<h2 class="pb">4. Technical Design</h2>
+
+<h3>4.1 Architecture</h3>
+<p>The system follows a layered <strong>repository architecture</strong> (a
+variant of MVC): the presentation layer never issues SQL, the domain layer
+never opens a connection, and all persistence is funnelled through a single
+repository module. This keeps the schema swappable — the same code runs on
+SQLite, PostgreSQL or MySQL by changing one connection string.</p>
+
+<figure>
+<svg viewBox="0 0 680 350" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+<title>QuantLab layered system architecture</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5a6478" stroke-width="1.4"/></marker></defs>
+<rect x="40" y="10" width="600" height="46" rx="7" fill="#e8eefb" stroke="#1f4e9c" stroke-width="0.8"/>
+<text x="340" y="29" text-anchor="middle" font-size="12" font-weight="600" fill="#0f2d5c">Data sources</text>
+<text x="340" y="45" text-anchor="middle" font-size="10" fill="#33456b">IBKR TWS API (7497) · yfinance · CSV cache · synthetic generator</text>
+<path d="M340 56 L340 76" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="76" width="600" height="42" rx="7" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.8"/>
+<text x="340" y="93" text-anchor="middle" font-size="12" font-weight="600" fill="#0f2d5c">Ingestion / data pipeline</text>
+<text x="340" y="109" text-anchor="middle" font-size="10" fill="#33456b">get_data() → cache → idempotent upsert → ingest_log</text>
+<path d="M340 118 L340 138" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="138" width="600" height="52" rx="7" fill="#e1f0e8" stroke="#0f6e56" stroke-width="0.9"/>
+<text x="340" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#085041">Relational database (SQLite quant.db)</text>
+<text x="340" y="175" text-anchor="middle" font-size="10" fill="#0f6e56">14 tables · 5 layers · 29 indexes · WAL · FK on · 74.8 MB (up to 920 MB in E2)</text>
+<path d="M190 190 L190 212" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M490 190 L490 212" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="212" width="280" height="44" rx="7" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.8"/>
+<text x="180" y="230" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f2d5c">Repository / query layer</text>
+<text x="180" y="246" text-anchor="middle" font-size="9.5" fill="#33456b">SQLAlchemy ORM · read-only SQL guard</text>
+<rect x="360" y="212" width="280" height="44" rx="7" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.8"/>
+<text x="500" y="230" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f2d5c">Domain layer</text>
+<text x="500" y="246" text-anchor="middle" font-size="9.5" fill="#33456b">strategies · backtest · risk · stats</text>
+<path d="M180 256 L180 276" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M500 256 L500 276" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="276" width="600" height="42" rx="7" fill="#e8eefb" stroke="#1f4e9c" stroke-width="0.8"/>
+<text x="340" y="293" text-anchor="middle" font-size="12" font-weight="600" fill="#0f2d5c">FastAPI / uvicorn — read-only REST API + security layer</text>
+<text x="340" y="309" text-anchor="middle" font-size="10" fill="#33456b">HMAC session · pbkdf2 · rate limit · CSP/HSTS · audit log · account masking</text>
+<path d="M340 318 L340 334" fill="none" stroke="#5a6478" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="340" y="346" text-anchor="middle" font-size="10" fill="#33456b">Presentation: desktop dashboard (8 views) · mobile /m PWA · EN/ZH i18n · SQL console</text>
+</svg>
+<figcaption>Figure 1. Layered system architecture. Arrows show the direction of data flow from ingestion to presentation.</figcaption>
+</figure>
+
+<h3>4.2 Technology stack</h3>
+<table>
+  <thead><tr><th style="width:26%">Layer</th><th>Technology</th></tr></thead>
+  <tbody>
+    <tr><td>Database</td><td>SQLite 3 (WAL mode, <code>foreign_keys=ON</code>, <code>busy_timeout=8000</code>); dialect-neutral SQLAlchemy 2.0 ORM; <code>QP_DATABASE_URL</code> switches to PostgreSQL / MySQL</td></tr>
+    <tr><td>Backend</td><td>FastAPI 0.148 + uvicorn 0.51, Pydantic 2, Python 3.10; read-only REST API, in-process TTL cache</td></tr>
+    <tr><td>Analytics</td><td>pandas 2.3, NumPy 2.2, SciPy 1.15, scikit-learn 1.7, matplotlib 3.10</td></tr>
+    <tr><td>Market data</td><td>ib-insync (IBKR TWS/Gateway), yfinance fallback, local CSV cache</td></tr>
+    <tr><td>Frontend</td><td>Vanilla JS + TradingView Lightweight Charts, CSS, full EN/ZH i18n, mobile PWA (<code>/m</code>)</td></tr>
+    <tr><td>Deployment</td><td>Tailscale WireGuard mesh or Caddy HTTPS reverse proxy; HMAC session cookies, pbkdf2-hashed passwords, brute-force lockout, jti revocation, CSP/HSTS, audit log</td></tr>
+    <tr><td>Tooling</td><td>Chrome DevTools Protocol screenshot pipeline, matplotlib benchmark plots, <code>quant_platform.cli</code> command suite</td></tr>
+  </tbody>
+</table>
+
+<h3>4.3 Data flow</h3>
+<pre>IBKR TWS / yfinance / CSV
+        │  historical OHLCV bars
+        ▼
+data.manager.get_data() ──► data_cache/*.csv        (human-readable file cache)
+        │
+        ▼  idempotent upsert (UNIQUE asset_id,bar_size,ts) + ingest_log
+   database: assets / bars
+        │
+        ▼  feature engineering (long-format training matrix)
+   feature_sets / features
+        │
+        ▼  21 strategies → backtest engine → diagnostics
+   experiments / backtest_runs / backtest_metrics / equity_points / trades
+        │
+        ▼  PSR / DSR significance gate
+   model_registry (models promoted to live)
+        │
+        ▼  paper trading
+   orders / position_snapshots / account_snapshots
+        │
+        ▼  SQL views (repository → FastAPI → dashboard / SQL console)</pre>
+
+<p class="small">Every write passes through <code>db/repository.py</code> inside a
+single transaction. Persistence is best-effort: a database failure is logged
+but never aborts a backtest or an order (<code>DB_ENABLED</code> gate). This
+keeps the research loop available even under database faults — an explicit
+availability/consistency trade-off discussed in §7.</p>
+
+<figure>
+<img src="screenshots/01_dashboard_overview.png" alt="Dashboard overview">
+<figcaption>Figure 2. Desktop dashboard: candlestick chart with moving averages and
+buy/sell markers, volume, KPI cards and the full backtest metric grid. English
+UI state; underlying strategy/column names remain Chinese in the data contract
+and are mapped to English at render time.</figcaption>
+</figure>
+
+<!-- ===================== 5. DATABASE DESIGN ===================== -->
+<h2 class="pb">5. Database Design</h2>
+
+<h3>5.1 ER diagram</h3>
+<p>Six declared foreign-key relationships connect the core entities. Note that
+<code>features.symbol</code> joins to <code>assets.symbol</code> by business
+key rather than by a declared FK, and <code>trades</code> carries its own
+<code>symbol</code>/<code>strategy</code> as an immutable historical snapshot
+(see §5.3). Audit and live-operations tables are independent append-only fact
+tables.</p>
+
+<figure>
+<svg viewBox="0 0 680 430" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+<title>Entity relationship diagram of the 14-table schema</title>
+<defs><marker id="fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#1f4e9c" stroke-width="1.3"/></marker></defs>
+<rect x="20" y="16" width="640" height="402" rx="14" fill="#fafbfe" stroke="#d5dcec" stroke-width="0.8"/>
+<text x="36" y="34" font-size="9" fill="#7a8296">MARKET DATA LAYER</text>
+<g font-size="10">
+<rect x="40" y="42" width="150" height="52" rx="6" fill="#e8eefb" stroke="#1f4e9c" stroke-width="0.9"/>
+<text x="115" y="61" text-anchor="middle" font-weight="600" fill="#0f2d5c">assets</text>
+<text x="115" y="77" text-anchor="middle" font-size="9" fill="#33456b">PK id · UK symbol</text>
+<rect x="250" y="42" width="170" height="52" rx="6" fill="#e8eefb" stroke="#1f4e9c" stroke-width="0.9"/>
+<text x="335" y="61" text-anchor="middle" font-weight="600" fill="#0f2d5c">bars</text>
+<text x="335" y="77" text-anchor="middle" font-size="9" fill="#33456b">FK asset_id · UK(asset,size,ts)</text>
+<rect x="480" y="42" width="160" height="52" rx="6" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.9"/>
+<text x="560" y="61" text-anchor="middle" font-weight="600" fill="#0f2d5c">ingest_log</text>
+<text x="560" y="77" text-anchor="middle" font-size="9" fill="#33456b">append-only audit</text>
+<path d="M190 68 L248 68" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+<text x="219" y="62" text-anchor="middle" font-size="8" fill="#1f4e9c">1:N</text>
+
+<text x="36" y="122" font-size="9" fill="#7a8296">FEATURE LAYER</text>
+<rect x="40" y="130" width="170" height="52" rx="6" fill="#e1f0e8" stroke="#0f6e56" stroke-width="0.9"/>
+<text x="125" y="149" text-anchor="middle" font-weight="600" fill="#085041">feature_sets</text>
+<text x="125" y="165" text-anchor="middle" font-size="9" fill="#0f6e56">PK id · UK name</text>
+<rect x="270" y="130" width="190" height="52" rx="6" fill="#e1f0e8" stroke="#0f6e56" stroke-width="0.9"/>
+<text x="365" y="149" text-anchor="middle" font-weight="600" fill="#085041">features</text>
+<text x="365" y="165" text-anchor="middle" font-size="9" fill="#0f6e56">FK feature_set_id · long/EAV</text>
+<path d="M210 156 L268 156" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+<text x="239" y="150" text-anchor="middle" font-size="8" fill="#1f4e9c">1:N</text>
+
+<text x="36" y="210" font-size="9" fill="#7a8296">EXPERIMENT LAYER</text>
+<rect x="40" y="218" width="140" height="52" rx="6" fill="#fdf0e2" stroke="#b97518" stroke-width="0.9"/>
+<text x="110" y="237" text-anchor="middle" font-weight="600" fill="#7a4d0b">experiments</text>
+<text x="110" y="253" text-anchor="middle" font-size="9" fill="#7a4d0b">PK id · UK name</text>
+<rect x="220" y="218" width="150" height="52" rx="6" fill="#fdf0e2" stroke="#b97518" stroke-width="0.9"/>
+<text x="295" y="237" text-anchor="middle" font-weight="600" fill="#7a4d0b">backtest_runs</text>
+<text x="295" y="253" text-anchor="middle" font-size="9" fill="#7a4d0b">FK experiment_id</text>
+<rect x="410" y="196" width="120" height="42" rx="6" fill="#fdf0e2" stroke="#b97518" stroke-width="0.9"/>
+<text x="470" y="214" text-anchor="middle" font-weight="600" fill="#7a4d0b">backtest_metrics</text>
+<text x="470" y="229" text-anchor="middle" font-size="9" fill="#7a4d0b">FK run_id (1:1)</text>
+<rect x="410" y="248" width="120" height="42" rx="6" fill="#fdf0e2" stroke="#b97518" stroke-width="0.9"/>
+<text x="470" y="266" text-anchor="middle" font-weight="600" fill="#7a4d0b">equity_points</text>
+<text x="470" y="281" text-anchor="middle" font-size="9" fill="#7a4d0b">FK run_id (1:N)</text>
+<rect x="550" y="222" width="100" height="42" rx="6" fill="#fdf0e2" stroke="#b97518" stroke-width="0.9"/>
+<text x="600" y="240" text-anchor="middle" font-weight="600" fill="#7a4d0b">trades</text>
+<text x="600" y="255" text-anchor="middle" font-size="9" fill="#7a4d0b">FK run_id (1:N)</text>
+<path d="M180 244 L218 244" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+<path d="M370 236 L408 218" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+<path d="M370 252 L408 266" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+<path d="M530 240 L548 240" fill="none" stroke="#1f4e9c" stroke-width="1.2" marker-end="url(#fk)"/>
+
+<text x="36" y="318" font-size="9" fill="#7a8296">MODEL REGISTRY + LIVE OPERATIONS (append-only fact tables)</text>
+<rect x="40" y="326" width="150" height="44" rx="6" fill="#f2eafa" stroke="#7a4fb5" stroke-width="0.9"/>
+<text x="115" y="345" text-anchor="middle" font-weight="600" fill="#523281">model_registry</text>
+<text x="115" y="360" text-anchor="middle" font-size="9" fill="#523281">selected / PSR / DSR</text>
+<rect x="210" y="326" width="130" height="44" rx="6" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.9"/>
+<text x="275" y="345" text-anchor="middle" font-weight="600" fill="#0f2d5c">orders</text>
+<text x="275" y="360" text-anchor="middle" font-size="9" fill="#33456b">dry-run + live</text>
+<rect x="360" y="326" width="140" height="44" rx="6" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.9"/>
+<text x="430" y="345" text-anchor="middle" font-weight="600" fill="#0f2d5c">position_snapshots</text>
+<text x="430" y="360" text-anchor="middle" font-size="9" fill="#33456b">954 rows</text>
+<rect x="520" y="326" width="120" height="44" rx="6" fill="#f2f5fb" stroke="#8ea5cf" stroke-width="0.9"/>
+<text x="580" y="345" text-anchor="middle" font-weight="600" fill="#0f2d5c">account_snapshots</text>
+<text x="580" y="360" text-anchor="middle" font-size="9" fill="#33456b">477 rows</text>
+<text x="36" y="394" font-size="8.5" fill="#7a8296">Blue arrows = declared FK with ON DELETE CASCADE. Dashed business-key joins (assets.symbol ↔ features.symbol) are omitted for clarity.</text>
+</g>
+</svg>
+<figcaption>Figure 3. ER diagram of the 14 tables, grouped into the five logical layers used by the application.</figcaption>
+</figure>
+
+<h3>5.2 Schema summary</h3>
+<p>The authoritative DDL is <code>docs/schema.sql</code>, generated from the
+SQLAlchemy ORM by <code>python -m quant_platform.cli db-dump</code>; it can
+rebuild the entire structure on an empty database. The shipped database is
+74.8 MB with 390,615 rows in total.</p>
+
+<table>
+  <thead><tr><th>Layer</th><th>Tables</th><th class="num">Rows (shipped DB)</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>Market data</td><td><code>assets</code>, <code>bars</code>, <code>ingest_log</code></td><td class="num">9 / 16,596 / 23</td><td>Raw OHLCV + per-call ingest audit</td></tr>
+    <tr><td>Feature sets</td><td><code>feature_sets</code>, <code>features</code></td><td class="num">2 / 369,670</td><td>Long-format ML training matrix</td></tr>
+    <tr><td>Experiments</td><td><code>experiments</code>, <code>backtest_runs</code>, <code>backtest_metrics</code>, <code>equity_points</code>, <code>trades</code></td><td class="num">2 / 11 / 11 / 2,758 / 81</td><td>One run = (experiment, strategy, symbol)</td></tr>
+    <tr><td>Model registry</td><td><code>model_registry</code></td><td class="num">17</td><td>Models passing significance gates</td></tr>
+    <tr><td>Live operations</td><td><code>orders</code>, <code>position_snapshots</code>, <code>account_snapshots</code></td><td class="num">2 / 954 / 477</td><td>Paper orders and periodic snapshots</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead><tr><th>Integrity mechanism</th><th>Count / detail</th></tr></thead>
+  <tbody>
+    <tr><td>Tables / primary keys</td><td>14 tables, each with a surrogate <code>INTEGER id</code> PK</td></tr>
+    <tr><td>Declared foreign keys</td><td>6, all <code>ON DELETE CASCADE</code>; enforced at runtime by <code>PRAGMA foreign_keys=ON</code> on every connection</td></tr>
+    <tr><td>UNIQUE constraints</td><td>6 — 4 named unique indexes + 2 table-level composite UNIQUE (<code>bars(asset_id,bar_size,ts)</code>, <code>backtest_runs(experiment_id,strategy,symbol)</code>)</td></tr>
+    <tr><td>Explicit indexes / autoindexes / total</td><td>27 / 2 / <strong>29</strong></td></tr>
+  </tbody>
+</table>
+
+<p>Two constraints carry most of the engineering value:
+<code>UNIQUE(asset_id, bar_size, ts)</code> makes data ingestion
+<strong>idempotent</strong> (re-pulling the same series updates instead of
+duplicating), and <code>UNIQUE(experiment_id, strategy, symbol)</code> makes
+every experiment reproducible and prevents double-counted results.</p>
+
+<h3>5.3 Normalization level</h3>
+<p><strong>The schema is in Third Normal Form (3NF), with three deliberate and
+documented exceptions.</strong> 1NF holds (all attributes atomic, JSON blobs
+are single values, not repeating groups); 2NF holds trivially because every
+table has a single-column surrogate PK, so no partial dependency on a
+composite key can arise; 3NF holds because descriptive attributes depend on
+their own table's key and not transitively through another non-key attribute.</p>
+
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:30%">Location</th><th>Why not strict 3NF / why it is acceptable</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>trades.symbol</code>, <code>trades.strategy</code></td>
+      <td>Transitive dependency via <code>run_id → backtest_runs</code>. Justified as an <strong>immutable historical snapshot</strong>: a trade must stay interpretable even if its parent run is re-parameterised or purged; both columns are nullable for imported/manual trades. It also removes a JOIN from the hottest analytical query.</td></tr>
+    <tr><td>2</td><td><code>backtest_metrics</code>: 22 typed columns <em>and</em> <code>metrics_json</code></td>
+      <td>Redundant storage of the same measures. The typed columns support indexed predicates (<code>WHERE dsr &gt; 0.95</code>); the JSON blob is the untouched engine output proving reproducibility. Written atomically in one transaction, insert-only, so no update anomaly is possible.</td></tr>
+    <tr><td>3</td><td><code>features</code> long/EAV table; JSON lists in <code>feature_sets</code></td>
+      <td>Repeating-group-like shape chosen for <strong>extensibility</strong>: the feature space changes with every experiment (21 strategies × indicators × ML features). A wide table would need a DDL migration per new feature. The cost is more rows — precisely what the scalability experiment measures.</td></tr>
+  </tbody>
+</table>
+
+<h3>5.4 Indexing strategy and sample queries</h3>
+<p>Composite indexes obey the leftmost-prefix rule and are ordered to match the
+application's real <code>WHERE</code> + <code>ORDER BY</code>. The most
+important is <code>ix_features_set_symbol_ts (feature_set_id, symbol, ts)</code>
+on the largest table: it is a covering index for the dominant access pattern
+and is the subject of the E1 experiment below. <code>ix_bars_asset_size_ts</code>
+serves both the idempotent upsert and ordered series reads;
+<code>ix_equity_run_ts</code> serves ordered equity curves; the orders and
+snapshot tables carry time/account/symbol indexes for history queries. The
+complete 29-index inventory with per-index rationale is in
+<code>docs/DATABASE_ENGINEERING.md</code> §4.</p>
+
+<p>Nine read-only sample queries ship with the product
+(<code>db-query --list</code>) covering JOIN, GROUP BY, CASE and ordering. Four
+window-function queries extend that set for this report; all were executed
+against the shipped database and verified. English column labels are produced
+with <code>AS</code> aliases — the backend's Chinese data contract is never
+changed for presentation.</p>
+
+<pre>-- Q1  JOIN + GROUP BY: data inventory
+SELECT a.symbol AS Symbol, b.bar_size AS BarSize, COUNT(*) AS Bars,
+       MIN(b.ts) AS FirstBar, MAX(b.ts) AS LastBar, b.source AS Source
+FROM bars b JOIN assets a ON a.id = b.asset_id
+GROUP BY a.symbol, b.bar_size, b.source ORDER BY Bars DESC;
+
+-- Q2  JOIN + GROUP BY: strategy leaderboard
+SELECT r.strategy AS Strategy, COUNT(*) AS Symbols,
+       ROUND(AVG(m.sharpe), 3) AS AvgSharpe
+FROM backtest_runs r JOIN backtest_metrics m ON m.run_id = r.id
+WHERE m.sharpe IS NOT NULL GROUP BY r.strategy ORDER BY AvgSharpe DESC;
+
+-- Q3  Window function: 5-bar moving average
+SELECT symbol AS Symbol, ts AS Date,
+       ROUND(AVG(close) OVER (PARTITION BY symbol ORDER BY ts
+         ROWS BETWEEN 4 PRECEDING AND CURRENT ROW), 2) AS MA5
+FROM (SELECT a.symbol, b.ts, b.close FROM bars b
+      JOIN assets a ON a.id = b.asset_id
+      WHERE b.bar_size='1 day' AND a.symbol='SPY')
+ORDER BY ts DESC LIMIT 10;
+
+-- Q4  Window function: rank runs within each strategy
+SELECT strategy AS Strategy, symbol AS Symbol, ROUND(sharpe,3) AS Sharpe,
+       RANK() OVER (PARTITION BY strategy ORDER BY sharpe DESC) AS RankInStrategy
+FROM (SELECT r.strategy, r.symbol, m.sharpe FROM backtest_runs r
+      JOIN backtest_metrics m ON m.run_id=r.id WHERE m.sharpe IS NOT NULL)
+ORDER BY strategy, RankInStrategy;
+
+-- Q5  Window function: top-2 trades per symbol
+SELECT symbol AS Symbol, ret AS TradeReturn, rn AS Rank
+FROM (SELECT symbol, ret,
+        ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY ret DESC) AS rn
+      FROM trades WHERE ret IS NOT NULL)
+WHERE rn &lt;= 2 ORDER BY symbol, rn;</pre>
+
+<figure>
+<img src="screenshots/09_query_execution.png" alt="SQL console executing a JOIN and GROUP BY query">
+<figcaption>Figure 4. Query execution in the built-in SQL console: a JOIN + GROUP BY
+statement with English column aliases returns 9 rows in 6 ms. The console
+accepts only SELECT / WITH / EXPLAIN / PRAGMA statements (read-only guard).</figcaption>
+</figure>
+
+<figure>
+<img src="screenshots/08_database_page.png" alt="Database overview page">
+<figcaption>Figure 5. Database page: dialect, 14 tables in 5 layers, 390,615 rows,
+74.77 MB, and a per-table row-count inventory generated by SQL.</figcaption>
+</figure>
+
+<!-- ===================== 6. EVALUATION ===================== -->
+<h2 class="pb">6. Evaluation and Results</h2>
+<p>All measurements below were produced by
+<code>scripts/benchmark_queries.py</code> on a <strong>copy</strong> of the
+production database (<code>data/bench_quant.db</code>); the graded
+<code>data/quant.db</code> is never modified. Timings are medians of five runs
+after one warm-up (three for the scalability sweep), on the same machine.</p>
+
+<h3>6.1 Query efficiency — index A/B with EXPLAIN QUERY PLAN</h3>
+<p>For each query we dropped <em>all</em> explicit indexes on the target table
+using their real names and original DDL read from <code>sqlite_master</code>,
+sampled the plan and latency on a fresh connection, then restored the indexes
+and asserted the plan returned to its original form.</p>
+
+<table>
+  <thead><tr><th>Query</th><th>Table</th><th>Plan changed</th><th class="num">With indexes</th><th class="num">Without indexes</th><th class="num">Speed-up</th></tr></thead>
+  <tbody>
+    <tr><td>Q1 inventory JOIN + GROUP BY</td><td><code>bars</code></td><td>CHANGED</td><td class="num">4.002 ms</td><td class="num">3.912 ms</td><td class="num">×0.98</td></tr>
+    <tr><td>Q2 strategy leaderboard</td><td><code>backtest_metrics</code></td><td>CHANGED</td><td class="num">0.019 ms</td><td class="num">0.019 ms</td><td class="num">×1.00</td></tr>
+    <tr><td><strong>Q3 features filtered range</strong></td><td><code>features</code></td><td>CHANGED</td><td class="num">5.662 ms</td><td class="num">56.232 ms</td><td class="num"><strong>×9.93</strong></td></tr>
+    <tr><td>Q4 window-function running peak</td><td><code>bars</code></td><td>CHANGED</td><td class="num">1.908 ms</td><td class="num">1.907 ms</td><td class="num">×1.00</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Reading the results honestly.</strong> Only Q3
+supports a speed-up claim. Its plan changes from
+<code>SEARCH features USING INDEX ix_features_set_symbol_ts (feature_set_id=? AND symbol=? AND ts&gt;?)</code>
+to <code>SCAN features</code>, and the nearly ten-fold difference shows the
+value of the composite covering index on the largest table. Q1, Q2 and Q4
+operate on small dimension tables (16,596 bars; 11 metric rows): SQLite's
+optimiser prefers a covering-index scan or a 1:1 autoindex lookup that cannot
+be dropped, so removing explicit indexes changes the plan text but not the
+latency. This is a useful negative result — indexes pay off with scale, not
+uniformly. Full plan traces: <code>results/benchmark/e1_explain_plans.txt</code>.</div>
+
+<h3>6.2 Scalability — 369k to 5 million feature rows</h3>
+<p>We grew the <code>features</code> table with structurally faithful synthetic
+rows spread over the same 2021–2026 timestamp range as the real bars, so the
+range predicate genuinely exercises the index. At each scale we ran
+<code>ANALYZE</code> and re-measured all four queries.</p>
+
+<table>
+  <thead><tr><th class="num">features rows</th><th class="num">DB size</th><th class="num">Q1</th><th class="num">Q2</th><th class="num">Q3 (indexed path)</th><th class="num">Q4</th></tr></thead>
+  <tbody>
+    <tr><td class="num">369,670</td><td class="num">74.77 MB</td><td class="num">3.689 ms</td><td class="num">0.020 ms</td><td class="num">5.538 ms</td><td class="num">1.895 ms</td></tr>
+    <tr><td class="num">1,000,000</td><td class="num">184.61 MB</td><td class="num">6.058 ms</td><td class="num">0.021 ms</td><td class="num">51.854 ms</td><td class="num">1.908 ms</td></tr>
+    <tr><td class="num">2,000,000</td><td class="num">365.28 MB</td><td class="num">6.495 ms</td><td class="num">0.021 ms</td><td class="num">135.267 ms</td><td class="num">3.142 ms</td></tr>
+    <tr><td class="num">5,000,000</td><td class="num">919.91 MB</td><td class="num">6.129 ms</td><td class="num">0.026 ms</td><td class="num">407.524 ms</td><td class="num">2.465 ms</td></tr>
+  </tbody>
+</table>
+
+<figure>
+<img src="../results/benchmark/scalability_curve.png" alt="Scalability curve">
+<figcaption>Figure 6. Query latency versus <code>features</code> table size. Q3
+(indexed range scan on the growing table) grows roughly linearly from 5.5 ms
+to 407.5 ms; Q1, Q2 and Q4 touch only small dimension tables and stay flat,
+confirming that the schema isolates the expensive table behind a single
+indexed access path.</figcaption>
+</figure>
+
+<p>Q3 grows approximately linearly (≈ 81 µs per additional 1,000 rows) with
+no super-linear blow-up, while the other three queries stay below 7 ms even
+when the database is 12× larger. Storage grows from 74.8 MB to 919.9 MB.
+SQLite therefore remains viable at five million feature rows for this
+workload; the documented migration path is to set <code>QP_DATABASE_URL</code>
+to PostgreSQL or MySQL, which requires no business-code change because all
+SQL is generated by SQLAlchemy.</p>
+
+<h3>6.3 Concurrency and integrity</h3>
+<p>Every connection runs <code>journal_mode=WAL</code>,
+<code>busy_timeout=8000</code>, <code>foreign_keys=ON</code> and
+<code>synchronous=NORMAL</code>. WAL lets the 10-second dashboard refresh read
+concurrently with snapshot writes; the busy timeout prevents spurious lock
+errors. Referential integrity is not merely declarative — FK enforcement is
+switched on per connection, which SQLite disables by default.</p>
+
+<h3>6.4 Usability</h3>
+<p>The application exposes eight desktop views (charts, equity curves,
+portfolio, ranking, risk, signals, account, database), a mobile PWA with its
+own information architecture, full Chinese/English switching, and a built-in
+read-only SQL console with nine example queries. The
+<code>public-check</code> CLI command validates the deployment, and the
+security layer (HMAC sessions, pbkdf2 password hashing, brute-force lockout,
+jti revocation, CSP/HSTS, account masking, SQL guard, audit log) makes the
+same application safe to expose outside the lab network.</p>
+
+<div class="two-col">
+<figure><img src="screenshots/05_account_and_positions.png" alt="Account view">
+<figcaption>Figure 7. Account view: net liquidation, cash, allocation, positions and equity curve from persisted snapshots.</figcaption></figure>
+<figure><img src="screenshots/11_mobile_account.png" alt="Mobile account view">
+<figcaption>Figure 8. Mobile /m PWA: card-based account view with the same SQL-backed data.</figcaption></figure>
+</div>
+
+<!-- ===================== 7. CHALLENGES ===================== -->
+<h2 class="pb">7. Challenges and Lessons Learned</h2>
+<ol>
+  <li><strong>SQLite prepared-statement cache produced a false benchmark.</strong>
+    Our first index A/B run showed a ×10 slowdown in wall time but identical
+    <code>EXPLAIN QUERY PLAN</code> text for both arms. The cause was that
+    SQLite caches prepared statements per connection: after a
+    <code>DROP INDEX</code>, the same connection still reported the stale plan.
+    We fixed the harness to sample every arm on a <em>fresh connection</em> and
+    to assert the plan returns to its original form after restoration. Lesson:
+    verify the measurement instrument, not just the number it prints.</li>
+  <li><strong>Schema drift between DDL and the shipped database.</strong>
+    <code>docs/schema.sql</code> names the composite bars index
+    <code>ix_bars_series_ts</code>, while the shipped database (created by an
+    earlier ORM revision) calls the same index <code>ix_bars_asset_size_ts</code>.
+    The column list and plans are identical. The benchmark now discovers index
+    names and DDL from <code>sqlite_master</code> rather than hard-coding them.
+    Lesson: treat the live catalogue as the source of truth for experiments,
+    and keep a regenerated DDL under version control.</li>
+  <li><strong>Idempotency is a schema concern, not an application patch.</strong>
+    Repeated data pulls initially risked duplicating bars. Moving the guarantee
+    into <code>UNIQUE(asset_id, bar_size, ts)</code> plus a dialect-neutral
+    <code>ON CONFLICT DO UPDATE</code> upsert made ingestion safe by construction
+    and portable across SQLite/PostgreSQL/MySQL.</li>
+  <li><strong>Availability versus strict consistency.</strong> A database outage
+    must not stop a backtest or an order. All writes are best-effort side-channel
+    operations behind a <code>DB_ENABLED</code> gate, with failures logged but
+    never propagated. Lesson: this trades guaranteed persistence for
+    availability and is appropriate for a research platform, but would need a
+    transactional outbox in a production trading system.</li>
+  <li><strong>Reproducible screenshots without a live broker.</strong> The UI
+    initially hung on its boot screen whenever TWS was offline. We built
+    <code>scripts/offline_demo_data.py</code>, which regenerates backend-shaped
+    responses from the committed database and the project's own indicator /
+    backtest modules, then injects them into a headless browser. No business
+    code was changed and no numbers were fabricated — the report figures are
+    reproducible on a clean machine.</li>
+  <li><strong>Data contract versus presentation language.</strong> Strategy
+    names and metric column names are Chinese throughout the backend by
+    contract, while the report and video must be English. We kept the backend
+    untouched and mapped names to English in the frontend i18n layer and via
+    <code>AS</code> aliases in SQL, preserving reproducibility.</li>
+</ol>
+
+<!-- ===================== 8. REFERENCES ===================== -->
+<h2>8. References</h2>
+<ul>
+  <li>SQLite Documentation — <em>Query Planning, EXPLAIN QUERY PLAN, WAL mode, foreign_keys pragma</em>. https://www.sqlite.org/</li>
+  <li>SQLAlchemy 2.0 Documentation — <em>ORM, Core and dialect-specific INSERT ... ON CONFLICT</em>. https://docs.sqlalchemy.org/</li>
+  <li>FastAPI Documentation — <em>dependency injection and read-only API design</em>. https://fastapi.tiangolo.com/</li>
+  <li>TradingView Lightweight Charts — <em>candlestick/line chart rendering library</em>. https://www.tradingview.com/lightweight-charts/</li>
+  <li>Interactive Brokers, <em>ib-insync / TWS API reference</em>. https://interactivebrokers.github.io/tws-api/</li>
+  <li>pandas, NumPy, SciPy and scikit-learn documentation — <em>data processing, statistics and ML strategies</em>.</li>
+  <li>Bailey, D. H. &amp; López de Prado, M. — <em>The Deflated Sharpe Ratio / Probabilistic Sharpe Ratio</em> (significance diagnostics implemented in <code>quant_platform/stats</code>).</li>
+  <li>Course project brief, <em>Database Systems — Track 1: Database Application Development</em>, archived verbatim in <code>docs/COURSE_REQUIREMENTS.md</code>.</li>
+</ul>
+<p class="small">All code in this project is original. Third-party libraries
+and charting assets are used under their respective licences and cited above;
+the vendored Lightweight Charts bundle is tracked in the repository.</p>
+
+<!-- ===================== 9. LINKS ===================== -->
+<h2>9. Links to Deliverables</h2>
+<table>
+  <thead><tr><th style="width:30%">Deliverable</th><th>Location / link</th></tr></thead>
+  <tbody>
+    <tr><td>Source code repository</td><td><code>https://github.com/vampireli1900-dev/quant-learning</code> (branch <code>main</code>)</td></tr>
+    <tr><td>Database schema (DDL)</td><td><code>docs/schema.sql</code> in the repository</td></tr>
+    <tr><td>Database engineering notes</td><td><code>docs/DATABASE_ENGINEERING.md</code></td></tr>
+    <tr><td>Benchmark scripts &amp; raw results</td><td><code>scripts/benchmark_queries.py</code>, <code>results/benchmark/</code>, <code>docs/EVALUATION_RESULTS.md</code></td></tr>
+    <tr><td>UI screenshots</td><td><code>docs/screenshots/</code> (11 images + <code>manifest.json</code>)</td></tr>
+    <tr><td>Video demonstration (5–8 min, English)</td><td><strong>[VIDEO_URL]</strong> — placeholder, to be filled after recording and upload</td></tr>
+    <tr><td>Video storyboard &amp; English narration script</td><td><code>docs/VIDEO_STORYBOARD.md</code></td></tr>
+    <tr><td>This report</td><td><code>QuantitativeTrading-report.pdf</code></td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Note on the video link.</strong> The screencast is
+recorded and uploaded after the report is finalised; the link is intentionally
+left as <code>[VIDEO_URL]</code> here rather than fabricating a URL. The
+recording follows the English storyboard in
+<code>docs/VIDEO_STORYBOARD.md</code> and demonstrates the user interface,
+query execution, data flow and backend operations required by the brief.</div>
+
+<p class="small" style="margin-top:16pt; text-align:center; color:#777">
+End of report · QuantLab · Track 1: Database Application Development · 30 November 2026
+</p>
+
+</body>
+</html>
