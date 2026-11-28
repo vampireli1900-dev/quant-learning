@@ -550,3 +550,81 @@ r = run_sql("SELECT strategy, AVG(sharpe) s FROM backtest_runs r "
 ---
 
 > 免责声明：本项目仅用于研究与学习，所有回测结果不构成投资建议。
+
+---
+
+## 十一、课程交付说明（英文 / Course deliverables）
+
+> This section is written in English because the submitted report and the
+> demonstration video are entirely in English (Track 1: Database Application
+> Development). It is the single entry point a grader needs to rebuild and run
+> the application.
+
+### Structure
+
+| Path | Contents |
+|---|---|
+| `quant_platform/db/` | 14-table ORM schema, session/engine, repository (read-only SQL guard), feature builder, CSV migration |
+| `quant_platform/web/` | FastAPI read-only REST API, dark TradingView dashboard, mobile `/m` PWA, i18n dictionaries, public-access security layer |
+| `quant_platform/data/` | IBKR / yfinance / CSV data sources, local cache, unified `get_data()` |
+| `quant_platform/backtest/`, `strategies/`, `portfolio/`, `risk/`, `stats/` | Backtest engine, 21 registered strategies, portfolio and risk overlays, significance tests |
+| `quant_platform/cli.py` | Single CLI entry point (`web`, `db-*`, `backtest`, `experiment`, …) |
+| `docs/schema.sql` | Full DDL: 14 tables, 6 foreign keys, 29 indexes (verified rebuildable) |
+| `docs/DATABASE_ENGINEERING.md` | ER diagram, normalization analysis, indexing strategy, sample and window-function queries |
+| `docs/EVALUATION_RESULTS.md` | Measured query efficiency and scalability results |
+| `docs/screenshots/` | 11 English UI screenshots + `manifest.json` |
+| `scripts/` | Data generation, benchmark, screenshot and ML-training utilities |
+| `results/` | Experiment outputs (CSV / JSON / HTML reports) |
+| `configs/`, `deploy/` | Experiment YAML, public deployment (Caddy / Tailscale) |
+
+### Dependencies
+
+Python 3.10. The reference environment is
+`E:/Programs/miniconda/envs/aicode/python.exe`. Install everything with:
+
+```bash
+pip install -r requirements.txt
+```
+
+Exact verified versions are recorded in `requirements.txt` (pandas 2.3.3,
+SQLAlchemy 2.0.55, FastAPI 0.148.0, uvicorn 0.51.0, matplotlib 3.10.9, …).
+Optional: `websocket-client` for the screenshot pipeline,
+`psycopg2-binary` / `pymysql` only if switching to PostgreSQL / MySQL.
+
+The database is a single SQLite file `data/quant.db`. It is **not** tracked by
+Git (binary, reproducible); the authoritative structure is `docs/schema.sql`.
+Set `QP_DATABASE_URL` to switch dialects without changing any business code.
+
+### How to run
+
+```bash
+cd d:/pycharm_file/2026_stork/quant_learning
+
+# 1. Rebuild the database schema (idempotent)
+python -m quant_platform.cli db-init
+python -m quant_platform.cli db-import          # load cached CSV bars
+python -m quant_platform.cli db-stats           # verify row counts
+
+# 2. Start the web application (desktop + /m mobile)
+python -m quant_platform.cli web --port 8772
+#   Desktop: http://127.0.0.1:8772/
+#   Mobile:  http://127.0.0.1:8772/m
+#   Use --no-auth for a local demo; use --public for the secured deployment.
+
+# 3. Explore the database / run sample queries
+python -m quant_platform.cli db-query --list
+python -m quant_platform.cli db-query --example 2
+python -m quant_platform.cli db-query --sql "SELECT COUNT(*) FROM features"
+
+# 4. Reproduce the report's engineering experiments
+python scripts/benchmark_queries.py             # E1 index A/B + E2 up to 5M rows
+python scripts/capture_screenshots.py          # regenerate English UI screenshots
+```
+
+> Note: live market data and account values come from Interactive Brokers TWS
+> on `127.0.0.1:7497`. When TWS is not running, `scripts/offline_demo_data.py`
+> rebuilds equivalent responses from the committed database so the UI, the
+> screenshots and the recorded demonstration are fully reproducible offline.
+> No business code is modified and no data is fabricated.
+
+Source repository: `git@github.com:vampireli1900-dev/quant-learning.git` (`main`).

@@ -1,0 +1,5 @@
+features_rows,db_size_mb,Q1 inventory JOIN+GROUP BY,Q2 strategy leaderboard JOIN+GROUP BY,Q3 features filtered range (indexed path),Q4 window function: running peak
+369670,74.77,3.689,0.02,5.538,1.895
+1000000,184.61,6.058,0.021,51.854,1.908
+2000000,365.28,6.495,0.021,135.267,3.142
+5000000,919.91,6.129,0.026,407.524,2.465

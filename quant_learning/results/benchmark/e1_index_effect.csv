@@ -1,0 +1,5 @@
+query,table,indexes_dropped,plan_changed,ms_with_index,ms_without_index,speedup_x
+Q1 inventory JOIN+GROUP BY,bars,"ix_bars_asset_size_ts, ix_bars_ts",CHANGED,4.002,3.912,0.98
+Q2 strategy leaderboard JOIN+GROUP BY,backtest_metrics,ix_backtest_metrics_run_id,CHANGED,0.019,0.019,1.0
+Q3 features filtered range (indexed path),features,"ix_features_feature, ix_features_set_name, ix_features_set_symbol_ts, ix_features_symbol, ix_features_ts",CHANGED,5.662,56.232,9.93
+Q4 window function: running peak,bars,"ix_bars_asset_size_ts, ix_bars_ts",CHANGED,1.908,1.907,1.0

@@ -1,0 +1,72 @@
+--- Q1 inventory JOIN+GROUP BY ---
+table: bars
+dropped: ix_bars_asset_size_ts, ix_bars_ts
+plan comparison: CHANGED
+NOTE: each arm sampled on a fresh connection to bypass SQLite's prepared-statement cache.
+[WITH indexes]
+8 | 0 | 211 | SCAN a USING COVERING INDEX ix_assets_symbol
+10 | 0 | 55 | SEARCH b USING COVERING INDEX ix_bars_asset_size_ts (asset_id=?)
+53 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[WITHOUT indexes]
+8 | 0 | 211 | SCAN a USING COVERING INDEX ix_assets_symbol
+10 | 0 | 55 | SEARCH b USING COVERING INDEX sqlite_autoindex_bars_1 (asset_id=?)
+53 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[RESTORED]
+8 | 0 | 211 | SCAN a USING COVERING INDEX ix_assets_symbol
+10 | 0 | 55 | SEARCH b USING COVERING INDEX ix_bars_asset_size_ts (asset_id=?)
+53 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+
+--- Q2 strategy leaderboard JOIN+GROUP BY ---
+table: backtest_metrics
+dropped: ix_backtest_metrics_run_id
+plan comparison: CHANGED
+NOTE: each arm sampled on a fresh connection to bypass SQLite's prepared-statement cache.
+[WITH indexes]
+9 | 0 | 214 | SCAN r USING COVERING INDEX ix_backtest_runs_strategy
+11 | 0 | 46 | SEARCH m USING INDEX ix_backtest_metrics_run_id (run_id=?)
+51 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[WITHOUT indexes]
+8 | 0 | 216 | SCAN m
+13 | 0 | 45 | SEARCH r USING INTEGER PRIMARY KEY (rowid=?)
+16 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY
+58 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[RESTORED]
+9 | 0 | 214 | SCAN r USING COVERING INDEX ix_backtest_runs_strategy
+11 | 0 | 46 | SEARCH m USING INDEX ix_backtest_metrics_run_id (run_id=?)
+51 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+
+--- Q3 features filtered range (indexed path) ---
+table: features
+dropped: ix_features_feature, ix_features_set_name, ix_features_set_symbol_ts, ix_features_symbol, ix_features_ts
+plan comparison: CHANGED
+NOTE: each arm sampled on a fresh connection to bypass SQLite's prepared-statement cache.
+[WITH indexes]
+4 | 0 | 50 | SEARCH features USING INDEX ix_features_set_symbol_ts (feature_set_id=? AND symbol=? AND ts>?)
+[WITHOUT indexes]
+3 | 0 | 216 | SCAN features
+[RESTORED]
+4 | 0 | 50 | SEARCH features USING INDEX ix_features_set_symbol_ts (feature_set_id=? AND symbol=? AND ts>?)
+
+--- Q4 window function: running peak ---
+table: bars
+dropped: ix_bars_asset_size_ts, ix_bars_ts
+plan comparison: CHANGED
+NOTE: each arm sampled on a fresh connection to bypass SQLite's prepared-statement cache.
+[WITH indexes]
+3 | 0 | 0 | CO-ROUTINE (subquery-3)
+8 | 3 | 44 | SEARCH a USING COVERING INDEX ix_assets_symbol (symbol=?)
+12 | 3 | 61 | SEARCH b USING INDEX ix_bars_asset_size_ts (asset_id=? AND bar_size=?)
+35 | 0 | 47 | SCAN (subquery-3)
+90 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[WITHOUT indexes]
+3 | 0 | 0 | CO-ROUTINE (subquery-3)
+8 | 3 | 44 | SEARCH a USING COVERING INDEX ix_assets_symbol (symbol=?)
+12 | 3 | 61 | SEARCH b USING INDEX sqlite_autoindex_bars_1 (asset_id=? AND bar_size=?)
+35 | 0 | 47 | SCAN (subquery-3)
+90 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY
+[RESTORED]
+3 | 0 | 0 | CO-ROUTINE (subquery-3)
+8 | 3 | 44 | SEARCH a USING COVERING INDEX ix_assets_symbol (symbol=?)
+12 | 3 | 61 | SEARCH b USING INDEX ix_bars_asset_size_ts (asset_id=? AND bar_size=?)
+35 | 0 | 47 | SCAN (subquery-3)
+90 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY

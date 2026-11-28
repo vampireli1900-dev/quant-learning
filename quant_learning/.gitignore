@@ -23,6 +23,10 @@ results/**/equity_curves.csv
 results/**/benchmark.csv
 logs/
 
+# 课程作业的实测证据（CSV）要随报告一起提交，不被上面的 *.csv 规则吞掉
+!results/benchmark/e1_index_effect.csv
+!results/benchmark/e2_scalability.csv
+
 # 编辑器 / 系统
 .idea/
 .vscode/
