@@ -46,6 +46,11 @@ def default_out() -> Path:
     return Path(top).parent
 
 
+def is_runtime_state(rel: Path) -> bool:
+    """Paper-trading state holds account / position / order fields - never ship it."""
+    return rel.name == "state.json" and rel.parts[:2] == ("results", "paper")
+
+
 def tracked_files() -> list[Path]:
     raw = subprocess.run(
         ["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True
@@ -55,7 +60,7 @@ def tracked_files() -> list[Path]:
         if not chunk:
             continue
         rel = Path(chunk.decode("utf-8"))
-        if (ROOT / rel).is_file():
+        if (ROOT / rel).is_file() and not is_runtime_state(rel):
             out.append(rel)
     return sorted(out, key=lambda p: p.as_posix())
 
@@ -114,7 +119,8 @@ def portable_readme(private: bool) -> str:
   `requirements.txt`, `CLAUDE.md` for Claude Code, non-secret configs, `deploy/`
 {db_line}
 - Deliberately excluded: `.git/`, `__pycache__/`, `logs/`, `data_cache/`,
-  regenerable `results/**` runtime files, `results/paper/ops/state.json`,
+  regenerable `results/**` runtime files, all `results/paper/**/state.json`
+  (paper-trading runtime state with account / position / order fields),
   `configs/public.secret.yaml`, `.env`, `*.key` / `*.pem`, and all `*.db`
   files except the one explicitly added above. The file list is taken from
   `git ls-files`, so ignored files cannot slip in.
@@ -218,6 +224,9 @@ def verify(path: Path, private: bool) -> tuple[int, int]:
         ]
         if bad:
             raise RuntimeError(f"sensitive / ignored files leaked into {path.name}: {bad}")
+        if any(n.startswith(f"{PREFIX}/results/paper/") and n.endswith("state.json")
+               for n in names):
+            raise RuntimeError("paper-trading runtime state leaked into bundle")
         dbs = [n for n in names if n.endswith(".db")]
         if private and not any(n.endswith("data/quant.db") for n in dbs):
             raise RuntimeError("PRIVATE bundle is missing data/quant.db")
