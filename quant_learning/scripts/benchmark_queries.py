@@ -268,10 +268,16 @@ def plot_curve(rows: list[dict], path: Path) -> bool:
         ("Q3 features filtered range (indexed path)", "Q3 features filtered range (indexed path)"),
         ("Q4 window function: running peak", "Q4 window function: running peak"),
     ]
-    fig, ax = plt.subplots(figsize=(8.2, 4.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.0, 3.2), dpi=150)
     markers = ["o", "s", "^", "D"]
-    for (label, key), m in zip(series, markers):
-        ax.plot(xs, [r[key] for r in rows], marker=m, linewidth=1.8,
+    # Grayscale palette + distinct line styles so the figure reproduces cleanly
+    # in the black-and-white printed report (no colour dependence).
+    grays = ["#000000", "#666666", "#000000", "#999999"]
+    linestyles = ["-", "-", "-", "--"]
+    for (label, key), m, gc, ls in zip(series, markers, grays, linestyles):
+        ax.plot(xs, [r[key] for r in rows], marker=m, linewidth=1.6,
+                color=gc, linestyle=ls, markersize=5,
+                markeredgecolor="#000000", markerfacecolor="none" if gc != "#000000" else "#000000",
                 label=label.split(":")[0] if ":" in label else label)
     ax.set_xlabel("features rows")
     ax.set_ylabel("median query latency (ms)")
