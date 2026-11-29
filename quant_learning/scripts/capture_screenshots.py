@@ -247,6 +247,40 @@ def main() -> int:
             manifest.append({"file": name, "caption": caption, "url": url})
             print(f"  saved {name}")
 
+        def fix_chart_viewport() -> None:
+            """Repair the TradingView chart in headless Chrome.
+
+            Lightweight Charts initialises its canvas only after the container
+            has been laid out. On the very first chart view the canvas is
+            created at 0x2 px and fitContent() computes a wrong visible range,
+            leaving the left third of the chart empty. Switching to another
+            view and back forces renderPriceChart() to re-create the canvas at
+            the correct size; we then pin the visible logical range to the real
+            bar indices so the candles fill the full width. No business code is
+            modified — this is a presentation-layer fix for the screenshot
+            pipeline only.
+            """
+            # 1) force a re-render of the chart (canvas init at correct size)
+            cdp.evaluate(
+                "var b=document.querySelector('.nav-item[data-view=\"rank\"]');"
+                "if(b){b.click();}true")
+            time.sleep(args.wait)
+            cdp.evaluate(
+                "var b=document.querySelector('.nav-item[data-view=\"chart\"]');"
+                "if(b){b.click();}true")
+            time.sleep(args.wait)
+            # 2) pin the visible range to the real data extent
+            cdp.evaluate("""
+(function () {
+  var c = state.charts.price, vc = state.charts.vol;
+  if (!c || !state.ohlc || !state.ohlc.bars) return false;
+  var n = state.ohlc.bars.length;
+  c.timeScale().setVisibleLogicalRange({ from: 0, to: n - 1 });
+  if (vc) vc.timeScale().setVisibleLogicalRange({ from: 0, to: n - 1 });
+  return true;
+})()""")
+            time.sleep(0.8)
+
         # ---------------- Desktop views ----------------
         viewport(1600, 1000)
         cdp.call("Page.navigate", {"url": args.base + "/"})
@@ -260,6 +294,11 @@ def main() -> int:
                 f"var b=document.querySelector('.nav-item[data-view=\"{view}\"]');"
                 "if(b){b.click();true}else{false}")
             time.sleep(args.wait)
+            if view == "chart":
+                # Headless Chrome renders the first chart view with an empty
+                # left third (canvas init + fitContent race); repair it before
+                # capturing the dashboard figure.
+                fix_chart_viewport()
             save(name, caption, args.base + "/")
 
         # Query execution: type an English-labelled SQL, run it, then scroll
